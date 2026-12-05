@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CT FTO Fieldbook — Verified Edition</title>
+<style>
+:root{--bg:#101210;--panel:#1a1e1a;--panel2:#222722;--line:#353d35;--ink:#eeeae2;--muted:#a8ada3;--clay:#ca8056;--clay2:#e2a27d;--good:#91bd98;--bad:#d77e72}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:25px max(18px,calc((100vw - 1050px)/2));background:#171a17;border-bottom:1px solid var(--line)}
+.kicker{font-size:11px;letter-spacing:2.5px;color:var(--clay2);font-weight:800}h1{font-size:clamp(27px,5vw,42px);line-height:1.08;letter-spacing:-1.3px;margin:8px 0}.muted{color:var(--muted)}main{max-width:1050px;margin:auto;padding:20px 16px 65px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat,.panel,.tile{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}.stat b{display:block;font-size:24px;color:var(--clay2)}.stat span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}button,select,input,textarea{font:inherit}button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 13px;cursor:pointer}button:hover{border-color:var(--clay);color:var(--clay2)}button.active,.primary{background:var(--clay);color:#17120e;border-color:var(--clay);font-weight:800}
+input,select,textarea{width:100%;background:#151915;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:12px}select option{background:#151915}
+.controls{display:grid;grid-template-columns:1fr 220px;gap:9px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.tag{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--clay2);font-weight:800}
+.card{min-height:275px;display:flex;flex-direction:column;justify-content:space-between;margin:12px 0}.question{font-size:clamp(21px,4vw,30px);font-weight:750;line-height:1.25;margin:20px 0}.answer{border-top:1px solid var(--line);padding-top:15px;white-space:pre-wrap;line-height:1.65}.hidden{display:none!important}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.progress{height:6px;border-radius:9px;background:#303730;overflow:hidden;margin:10px 0}.progress div{height:100%;background:var(--clay);width:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}.tile{text-align:left}.tile b{display:block}.tile small{color:var(--muted)}.choice{display:block;width:100%;text-align:left;margin:8px 0}.correct{border-color:var(--good)!important;color:var(--good)!important}.wrong{border-color:var(--bad)!important;color:var(--bad)!important}
+a{color:var(--clay2)}details{padding:12px 0;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--clay2)}.notice{border-left:3px solid var(--clay);padding:10px 13px;background:#211d19;color:#d9d1c7;border-radius:6px;font-size:13px;margin:12px 0}
+footer{font-size:12px;color:var(--muted);margin-top:30px;line-height:1.65}
+@media(max-width:620px){.controls{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="kicker">CONNECTICUT • FIELD TRAINING • 2026 REFERENCE BUILD</div><h1>CT FTO Fieldbook</h1><div class="muted">Motor vehicle law · infraction research · criminal law · constitutional stops · Manchester code</div></header>
+<main>
+<div class="notice"><b>Accuracy note:</b> This edition removes unverified statute numbers and invented legal summaries from the earlier draft. Cards distinguish confirmed statutory references from study prompts. A card is not authority to issue a summons, make an arrest, search, tow, or impound. Verify the live statute, infraction schedule, case law, and department policy first.</div>
+<section class="stats">
+<div class="stat"><b id="total">0</b><span>Study cards</span></div><div class="stat"><b id="mastered">0</b><span>Mastered</span></div><div class="stat"><b id="shown">0</b><span>Filtered cards</span></div><div class="stat"><b id="count">0</b><span>Categories</span></div>
+</section>
+<nav>
+<button class="active" data-tab="study">Flashcards</button><button data-tab="quiz">Quiz</button><button data-tab="browse">Browse</button><button data-tab="sources">Official sources</button><button data-tab="custom">My cards</button>
+</nav>
+<section id="study">
+<div class="controls"><input id="search" placeholder="Search statute, topic, ordinance, question..."><select id="cat"></select></div>
+<div class="row muted"><small id="pos">Card 1</small><small id="scope"></small></div><div class="progress"><div id="bar"></div></div>
+<div class="panel card"><div><div class="row"><span class="tag" id="tag"></span><small class="muted" id="ref"></small></div><div class="question" id="q"></div><div id="a" class="answer hidden"></div></div>
+<div class="actions"><button class="primary" id="flip">Show answer</button><button id="know">Mark mastered</button><button id="prev">← Previous</button><button id="next">Next →</button><button id="mix">Shuffle</button></div></div>
+</section>
+<section id="quiz" class="hidden"><div class="row"><h2>Quick knowledge check</h2><select id="quizcat" style="max-width:230px"></select></div><div class="panel"><div class="row muted"><small id="qn"></small><small id="score"></small></div><div class="question" id="qq"></div><div id="opts"></div><div class="answer hidden" id="feedback"></div><div class="actions"><button class="primary" id="nextq">Next question</button><button id="restart">Restart</button></div></div></section>
+<section id="browse" class="hidden"><h2>Browse subjects</h2><div class="grid" id="groups"></div></section>
+<section id="sources" class="hidden"><h2>Primary sources and research links</h2>
+<p>Use these as the legal source of truth. The Connecticut 2026 Supplement is read together with the 2025 revised statutes; it is not a stand-alone replacement for the full General Statutes.</p>
+<div class="panel">
+<h3>Connecticut statutes</h3>
+<ul>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/titles.htm">2026 Supplement — title/chapter index</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/title_14.htm">2026 Supplement — Title 14 (Motor Vehicles)</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/chap_248.htm">Chapter 248 — Vehicle Highway Use</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/chap_249.htm">Chapter 249 — Traffic Control and Highway Safety</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/chap_247.htm">Chapter 247 — Uniform Motor Vehicle Certificate of Title and Antitheft Act</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/chap_246.htm">Chapter 246 — Motor Vehicles</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/sup/chap_881b.htm">Chapter 881b — Infractions of the Law</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/current/pub/chap_950.htm">Chapter 950 — Penal Code: General Provisions</a></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/current/pub/chap_952.htm">Chapter 952 — Penal Code: Offenses</a> <small>(check 2026 Supplement for amendments)</small></li>
+<li><a target="_blank" href="https://www.cga.ct.gov/2026/rpt/pdf/2026-R-0030.pdf">OLR Report 2026-R-0030 — Connecticut Penal Code, updated/revised</a></li>
+</ul>
+<h3>Manchester municipal code</h3>
+<ul>
+<li><a target="_blank" href="https://ecode360.com/8833299">Manchester Chapter 307 — Vehicles and Traffic</a></li>
+<li><a target="_blank" href="https://ecode360.com/8833314">Chapter 307, Article II — Parking, Stopping and Standing</a></li>
+<li><a target="_blank" href="https://ecode360.com/8833329">Chapter 307, Article III — Physically Disabled Persons' Parking</a></li>
+<li><a target="_blank" href="https://ecode360.com/8833344">Chapter 307, Article IV — Enforcement</a></li>
+<li><a target="_blank" href="https://ecode360.com/8832162">Manchester Chapter 209 — Littering</a></li>
+<li><a target="_blank" href="https://ecode360.com/8832985">Manchester Chapter 279 — Streets and Sidewalks</a></li>
+<li><a target="_blank" href="https://ecode360.com/8833282">Manchester Chapter 304 — Vehicles and Boats, Operation of</a></li>
+</ul>
+<h3>How to use the infraction schedule</h3>
+<p>Chapter 881b and the current infraction/violation schedule are essential for determining whether a particular statutory section is an infraction, the payable amount, and any additional fees. Do not infer a fine from the statute number or from an old card.</p>
+</div></section>
+<section id="custom" class="hidden"><h2>Add personal FTO cards</h2><div class="panel">
+<input id="ccat" placeholder="Category"><br><br><input id="cref" placeholder="Exact statute / policy reference"><br><br><textarea id="cq" rows="3" placeholder="Question"></textarea><br><br><textarea id="ca" rows="5" placeholder="Answer and field notes"></textarea><div class="actions"><button class="primary" id="add">Add card</button><button id="export">Export custom cards</button><button id="importbtn">Import custom cards</button><input class="hidden" type="file" id="file" accept=".json,application/json"></div><p class="muted">Custom cards and mastery progress stay in this browser. Export a backup before clearing browser data or changing devices.</p></div></section>
+<footer>Educational study aid only. Statutory law and municipal codes can change; this app does not contain every infraction, special permit, local traffic order, court rule, or department directive. Confirm the precise current subsection, elements, classification, fine schedule, effective date, and policy before taking enforcement action.</footer>
+</main>
+<script>
+const C=[];
+const add=(cat,ref,q,a,source="Official statute/code reference; read current text")=>C.push({cat,ref,q,a,source});
+/* CURRENT TITLE 14 STATUTE INDEX — 2026 SUPPLEMENT */
+const mv=[
+["14-1","Definitions of motor vehicle, operator, highway, truck, etc."],
+["14-10","Motor vehicle registration records and related DMV provisions."],
+["14-12","Registration of motor vehicles."],
+["14-18","Number plates; display requirements."],
+["14-36","Operator's licenses; classes and requirements."],
+["14-36d","Commercial driver's license-related provision; verify subsection."],
+["14-44p","Commercial driver's license provisions; verify current subsection."],
+["14-50b","Motor vehicle operator licensing fees / related DMV provisions."],
+["14-96a","Required lamps and illuminating devices; consult the current section text."],
+["14-96c","Headlamp-related requirements; consult the current section text."],
+["14-96y","Lighting/equipment provision; consult current text."],
+["14-99f","Window tint / motor vehicle window material requirements; verify current standards and exceptions."],
+["14-111","Commissioner authority concerning suspension/revocation of licenses and registrations."],
+["14-140","Motor vehicle equipment/inspection-related authority; verify current text."],
+["14-145","Abandoned motor vehicles and related provisions; verify current subsection."],
+["14-150","Removal and disposition of abandoned or unregistered motor vehicles."],
+["14-150a","Municipal removal of abandoned motor vehicles."],
+["14-164c","Motor vehicle emissions inspection program."],
+["14-212","Definitions used in Chapter 248."],
+["14-212c","Doubled fines for failure to yield right-of-way to a person riding a bicycle, electric bicycle, or electric scooter."],
+["14-212d","Highway work zone; highway worker; endangerment of highway worker; penalties."],
+["14-219","Speeding."],
+["14-222","Reckless driving."],
+["14-224","Evasion of responsibility; racing, contests, demonstrations of speed or skill, street takeovers; removal of vehicle from traveled portion of highway."],
+["14-224a","Municipal regulation of observing street takeovers; penalties; impoundment/forfeiture provisions."],
+["14-227a","Operation under the influence of liquor or drugs or with elevated blood alcohol content."],
+["14-227b","Chemical testing and administrative license suspension procedures related to OUI."],
+["14-227m","Ignition interlock provisions; check current subsection and eligibility."],
+["14-227n","OUI-related provision; consult current text for exact scope."],
+["14-230","Driving on right side of highway; exceptions."],
+["14-230a","Left lane use restrictions on certain highways."],
+["14-232","Passing on right / passing rules; confirm precise subsection text."],
+["14-234","No-passing zones / related passing restrictions; verify exact text."],
+["14-242","Turning movements and required signals."],
+["14-251","Parking on highways; restrictions and exceptions."],
+["14-253a","Parking privileges for persons with disabilities; plates/placards and misuse."],
+["14-253c","Parking-related provision; verify exact current scope."],
+["14-276b","School bus / student transportation safety provision; verify current text."],
+["14-279c","School bus stop-arm camera / enforcement provision; verify current text."],
+["14-283b","Move-over requirements for stationary emergency and specified other vehicles."],
+["14-286","Bicycle operation and related duties; verify current text."],
+["14-286a","Electric bicycle provisions; verify class and duties."],
+["14-286b","Electric scooter provisions; verify definitions and requirements."],
+["14-286c","Electric bicycle/scooter-related provisions; verify current text."],
+["14-286d","Electric bicycle/scooter-related provisions; verify current text."],
+["14-288","Motor vehicle / highway use provision; consult current chapter text."],
+["14-289","Motor vehicle / highway use provision; consult current chapter text."],
+["14-289g","Motor vehicle / highway use provision; consult current chapter text."],
+["14-289k","Motor vehicle / highway use provision; consult current chapter text."],
+["14-289l","Motor vehicle / highway use provision; consult current chapter text."],
+["14-289n","Motor vehicle / highway use provision; consult current chapter text."],
+["14-295b","Motor vehicle / highway use provision; consult current chapter text."],
+["14-297","Traffic-control chapter definitions."],
+["14-298","Office of the State Traffic Administration; traffic control authority."],
+["14-299","Traffic-control signals; right turn on red."],
+["14-300","Crosswalks; pedestrian-control signals; pedestrian and motor-vehicle regulation at crosswalks."],
+["14-300i","Reasonable care near vulnerable users; specified injury/death consequences."],
+["14-300j","Opening/leaving a vehicle door so as to cause physical contact with moving traffic."],
+["14-307c","Traffic-control / highway-safety provision; verify exact current text."]
+];
+mv.forEach(([r,d])=>add("CT Motor Vehicle Statute Index","CGS §"+r,`What subject does CGS §${r} address?`,`${d}\n\nThis is an index/research card, not a complete statement of the elements or a charge recommendation. Open the official 2026 Title 14 Supplement and read the full current section before enforcement.`,"2026 Supplement — Title 14"));
+add("CT Motor Vehicle","CGS §14-219","What must be established for a speeding charge?","Establish the applicable lawful speed limit, the vehicle's speed, the location, and reliable evidence of speed. Check the actual subsection, posted/special zone, vehicle class, work zone/school zone provisions, and current infraction schedule. Do not use an old fine chart.","2026 CGS §14-219");
+add("CT Motor Vehicle","CGS §14-222","What is reckless driving?","Use the precise statutory alternatives in §14-222. Document the actual speed or driving conduct, location, road/traffic/weather conditions, and facts showing the applicable statutory threshold or reckless disregard. Do not substitute the label 'aggressive driving' for elements.","2026 CGS §14-222");
+add("CT Motor Vehicle","CGS §14-224","What conduct is covered by §14-224?","The section title covers evasion of responsibility in motor-vehicle operation, racing/contests/demonstrations of speed or skill/street takeovers, and required removal of a vehicle from the traveled portion of a highway. Identify the applicable subsection and its elements.","2026 CGS §14-224");
+add("CT Motor Vehicle","CGS §14-230","What does §14-230 cover?","Driving on the right side of the highway and statutory exceptions. Read the complete section and match the observed lane/roadway conduct to the applicable subsection.","2026 CGS §14-230");
+add("CT Motor Vehicle","CGS §14-230a","What should you check for a left-lane-use violation?","Confirm the highway type, lane configuration, statutory restriction, and any passing/turning/other exception. Use §14-230a's current wording; do not assume every left-lane trip is prohibited.","2026 CGS §14-230a");
+add("CT Motor Vehicle","CGS §14-232 / §14-234","How should passing violations be analyzed?","Use the precise current text of the passing and no-passing provisions. Record lane markings/signs, sight distance, roadway geometry, traffic, and the vehicle's movement. Do not rely on a generic 'illegal pass' description.","2026 CGS Title 14 index");
+add("CT Motor Vehicle","CGS §14-242","What is the core enforcement question for a turning violation?","Identify the exact turning movement and whether the section required a signal or prohibited the turn in that location/circumstance. Document signal use, position, traffic, signs, and the movement.","2026 CGS §14-242");
+add("CT Motor Vehicle","CGS §14-251","What does §14-251 regulate?","Parking on highways, including specified restrictions and exceptions. Confirm the exact subsection, roadway context, signage, measurements, and any statutory exception.","2026 CGS §14-251");
+add("CT Motor Vehicle","CGS §14-253a","What should you check in an accessible-parking investigation?","Check the space designation, sign/markings, plate or placard validity, whether the qualifying person is present as required, and the precise state/local provision. Do not infer misuse solely from seeing a placard in a vehicle.","2026 CGS §14-253a");
+add("CT Motor Vehicle","CGS §14-283b","What does Connecticut's move-over statute address?","It sets requirements when approaching stationary emergency vehicles and certain other vehicles. Read the current statute for covered vehicles, warning-light conditions, lane availability, speed reduction, and exceptions.","2026 CGS §14-283b");
+add("CT Motor Vehicle","CGS §14-299","What does §14-299 cover?","Traffic-control signals, including right turn on red. Identify the signal indication, vehicle movement, stop/turn requirements, signs, and any applicable exception.","2026 CGS §14-299");
+add("CT Motor Vehicle","CGS §14-300","What does §14-300 cover?","Crosswalks, pedestrian-control signals, and regulation of pedestrians and motor vehicles at crosswalks. Document crossing location, signal, vehicle approach, and pedestrian movement.","2026 CGS §14-300");
+add("CT Motor Vehicle","CGS §14-300i","Who is a vulnerable user under §14-300i?","The statute defines a range of vulnerable users, including pedestrians, highway workers, people riding animals or bicycles/e-bikes/e-scooters, skateboarders, wheelchair users, and certain vehicle operators. Read the current definition and elements before applying it.","2026 CGS §14-300i");
+add("CT Motor Vehicle","CGS §14-300j","What conduct does §14-300j prohibit?","Opening or leaving open a motor-vehicle door so as to cause physical contact with moving traffic, subject to the statute's terms. Document the door movement, contact, traffic and speed conditions.","2026 CGS §14-300j");
+add("CT Motor Vehicle","CGS §14-227a","What does the OUI statute prohibit?","Operation while under the influence of liquor or drugs or while having an elevated blood alcohol content, as defined by statute. Establish operation and the applicable impairment/BAC theory; follow current testing and evidentiary procedures.","2026 CGS §14-227a");
+add("CT Motor Vehicle","CGS §14-227b","Why is §14-227b important in an OUI investigation?","It governs chemical-test and administrative license-suspension procedures in specified circumstances. Follow current statutory procedure, required warnings/forms, timing, and department training.","2026 CGS §14-227b");
+add("CT Motor Vehicle","CGS §14-224","What should an evading-responsibility investigation establish?","Identify the collision, driver's involvement/operation, knowledge as required by the applicable subsection, injury or property-damage circumstances, and the statutory duties to stop, render aid, provide information, or report. Use the exact subsection.","2026 CGS §14-224");
+add("CT Motor Vehicle","CGS §14-12 / §14-18","What should be checked when a vehicle's registration or plate appears invalid?","Confirm the correct vehicle/plate association, registration status, display and expiration details, and the applicable subsection. The DMV return is evidence to evaluate, not a substitute for identifying the specific offense.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-36","What should be checked on a driver's license?","Identity, license status, class, endorsements, restrictions, expiration, and whether the vehicle being operated requires a particular class or endorsement. Match any violation to the exact statute and current status return.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-111","What is the significance of a DMV suspension/revocation return?","It may establish an administrative status, but the applicable offense may require additional elements, dates, notice, or proof of operation. Verify the precise statute and effective status before enforcement.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-99f","What should you do when you suspect illegal window tint?","Identify the window(s), vehicle, and visible condition; use an approved measurement method and verify current light-transmission standards, exemptions, certification/inspection rules, and the precise subsection. Visual estimation alone is not a reliable measurement.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-96a et seq.","How should a lighting defect be documented?","Identify the exact lamp/device, location, whether it is required for that vehicle, operating condition, time/visibility conditions, and the specific current statutory subsection. Do not cite an assumed section based only on a broad chapter heading.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-150 / §14-150a","What is the distinction to research between §§14-150 and 14-150a?","Section 14-150 addresses removal/disposition of abandoned or unregistered motor vehicles; §14-150a addresses municipal removal of abandoned motor vehicles. Read both and follow local tow/notice procedures.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-164c","What is the emissions issue to verify?","Whether the vehicle is subject to Connecticut's emissions inspection program and whether its compliance status violates a current requirement. Check vehicle exemptions, deadlines, and DMV records.","2026 Title 14 index");
+add("CT Motor Vehicle","CGS §14-286 / 14-286a / 14-286b","Why distinguish bicycles, e-bikes, and e-scooters?","The statutes separately address bicycle and newer electric-device categories. Identify the actual device/class, operator age, location, equipment and conduct; verify definitions and applicable duties in the current text.","2026 Title 14 index");
+
+/* INFRACTION PROCESS */
+add("Infractions & Process","CGS Chapter 881b","Where do you verify whether a motor-vehicle violation is an infraction and its payable amount?","Use the current Chapter 881b infraction provisions and current schedule, not memory or a generic online fine chart. Confirm the exact statute/subsection, payable amount, fees, and any nonpayable/court-required condition.","2026 Supplement Chapter 881b");
+add("Infractions & Process","CGS §51-164n","What should you verify before issuing an infraction complaint?","Confirm that the cited offense is eligible for the infraction procedure, that the correct statute/subsection and schedule entry are used, and that all required citation fields and service procedures are followed.","2026 Supplement Chapter 881b");
+add("Infractions & Process","Citation accuracy","Why is the exact subsection important?","Different subsections may have different elements, classifications, exceptions, or penalties. A broad statute title is not enough. Quote/identify the actual conduct and verify the current subsection and schedule.");
+add("Infractions & Process","Officer narrative","What makes an MV citation narrative useful?","State the observed conduct, precise location/direction, date/time, roadway/sign/signal/marking conditions, method of observation or measurement, operator/vehicle identification, and facts supporting each element. Avoid conclusory labels.");
+add("Infractions & Process","Warning vs. citation","What must guide a warning-versus-citation decision?","Current law, department policy, supervisor direction where required, and the facts. Do not promise a court outcome or imply that an officer-created warning changes the underlying statute.");
+
+/* MANCHESTER CHAPTER 307 VERIFIED FROM CODE */
+const man=[
+["§307-1","Bicycles on sidewalks","Chapter 307 Article I is titled 'Bicycles on Sidewalks'; §307-1 is specifically titled 'Riding bicycles on sidewalks of Main Street.' Read the full current section for the precise sidewalk area and any exceptions."],
+["§307-2","Definitions","Article II defines No Parking Area, Operator, Parking, Parking Space, Same Zone Violation, and Vehicle. A same-zone violation means moving a vehicle between spaces within a defined parking zone to avoid an overtime violation."],
+["§307-3","Applicability","Article II applies to travelled ways in Manchester that are paved, plowed, and otherwise maintained by the Town, even if not formally accepted as a public highway."],
+["§307-4","State court powers","The chapter does not limit state courts' power to impose penalties under the Connecticut General Statutes."],
+["§307-5","Unaccepted streets","The Chief of Police has authority described in the ordinance to make parking regulations for covered travelled ways not formally accepted as public highways."],
+["§307-6","Vehicle pounds","The Chief of Police shall create a vehicle pound to which vehicles may be removed by or under the direction of a police officer as provided by the chapter. Confirm current tow policy and other legal authority."],
+["§307-7(A)","Overtime parking outside Downtown Special Services District","Parking beyond the posted time limit in an otherwise proper space is prohibited. The ordinance lists a $25 penalty; proceeds go to the Town General Fund."],
+["§307-7(B)","Overtime parking inside Downtown Special Services District","Parking beyond the posted time limit in an otherwise proper space is prohibited. The ordinance lists a $25 penalty; proceeds accrue to the Downtown Special Services District."],
+["§307-7(C)","Same-zone violation","Within the Downtown Special Services District, moving a vehicle between spaces within the defined zone to avoid overtime parking is prohibited from 6:00 a.m. to 5:00 p.m. Listed penalty: $30."],
+["§307-8","Various parking restrictions","Prohibits parking more than 12 inches from curb; within 10 feet of hydrant; in loading/unloading zone; obstructing driveway; on sidewalk; wrong side of street; within 25 feet of corner or stop sign; over marked-space lines; in marked no-parking area or bus stop; in intersection; or double-parking. Listed penalty: $15."],
+["§307-9","Winter overnight parking","No parking on a public highway or designated municipally owned/leased/operated off-street parking area/lot between 2:00 a.m. and 6:00 a.m. from December 1 through April 1."],
+["§307-10","Fire lanes","Parking in an area marked and posted as a fire lane as required by the Fire Marshal is prohibited for any length of time. May include privately owned parking lots. Listed penalty: $25."],
+["§307-11","Parking zones/spaces","When traffic conditions require, the Chief of Police as Traffic Authority may designate parking zones/spaces, fees, and legal time limits, with curb/pavement markings."],
+["§307-12(A)","Large vehicles, trailers, boats","Prohibits parking on a public right-of-way, street, or Town-owned property of a vehicle with GVWR 16,001 pounds or more, any trailer (as defined in the ordinance by reference to state law), or any boat, subject to stated exceptions."],
+["§307-12(A)(1)","Loading/unloading exception","The restriction does not apply during loading or unloading, which must be done as expeditiously as possible."],
+["§307-12(A)(2)","Maintenance exception","The restriction does not apply while the vehicle is being used for routine/emergency public-utility maintenance, street construction, or repairs/maintenance to public or private property."],
+["§307-12(A)(3)","Government-directed work exception","The restriction does not apply during work or maintenance performed at the direction of a government or regulatory agency."],
+["§307-12(B)","Written waiver","A person/business may apply in writing to the Chief of Police or designee for a waiver based on good cause. A granted written waiver may not exceed 72 hours and may contain conditions."],
+["§307-12(C)","Penalty","Listed fine is $90; each 24-hour period is a separate violation."],
+["§307-13","Owner presumption","In a prosecution/proceeding under the chapter, the registration-plate owner is prima facie evidence of the person who parked the vehicle. This is an evidentiary presumption, not a universal rule for every driving offense."],
+["§307-14(A)","Truck definition for North School Street","For this section, 'truck' means a motor vehicle with gross weight of 10,000 pounds or more designed, used, or maintained primarily to transport property or persons; includes tractors capable of drawing trailers, tractors drawing trailers, and buses."],
+["§307-14(B)","North School Street restriction","No covered truck may operate on North School Street between Oakland Street and North Main Street unless the trip originates or ends on that segment or on Union Court, Buckland Alley, or Edward Street."],
+["§307-14(C)","Municipal/school/contractor exemptions","The section exempts trucks owned/operated by Manchester or its departments; trucks/buses owned by Manchester Board of Education; and trucks/buses operated by private contractors for Manchester, the Board of Education, or Eighth Utilities District."],
+["§307-14(D)","Public transit exemption","The restriction does not apply to public transit vehicles."],
+["§307-14(E)","Penalty","A violation is subject to a fine not exceeding $99 per offense."],
+["§307-15","Applicability of disabled parking article","Applies to new and existing nonresidential sites with parking for at least 20 motor vehicles, including listed commercial/public uses and residential apartment/condominium lots; also applies to Town-road areas designated by the Traffic Authority. Applies to persons designated under CGS §14-253a."],
+["§307-16(A)","Use of designated accessible spaces","A designated space may be used only when a qualifying physically disabled person is the driver or passenger/occupant and the vehicle displays the required Connecticut designation card or qualifying plate, or a valid out-of-state designation under that state's law."],
+["§307-16(B)","Repeat violation towing","A vehicle parked in violation for the third or subsequent time is subject to towing and impoundment until fines are paid to the Town."],
+["§307-16(C)","Rental/leasing company","The ordinance states that a vehicle leasing/rental business without drivers may not be held liable for a lessee's violation of this section."],
+["§307-17","Number and location of accessible spaces","The code sets a minimum number of accessible spaces based on lot size: 20–25 spaces = 1; 26–50 = 2; 51–75 = 3; 76–100 = 4; 101–150 = 5; 151–200 = 6; 201–300 = 7; 301–400 = 8; 401–500 = 9; 501–1,000 = 2% of total; over 1,000 = 20 plus 1 for each additional 100. Location must provide accessible routes and be designated by the Traffic Authority."],
+["§307-18","Marking accessible spaces","The code specifies stall width/cross-hatch and above-grade sign requirements, including white lettering on blue background, required wording, and international symbol. Existing nonconforming spaces have transition provisions."],
+["§307-19","Accessible-parking penalty","The ordinance classifies violations of its physically disabled persons' parking regulation as infractions; a Manchester officer may issue a citation for $90 payable to the Town within 10 days. If unpaid within 10 days, an equal additional penalty becomes due."],
+["§307-20","Owner responsibility","The registered owner of a vehicle parked in violation of Article III is presumed to be the operator at the time, but may provide evidence to rebut the presumption."],
+["§307-21","Applicability to parking regulations","Article IV is titled Enforcement; §307-21 addresses applicability to new and existing parking regulations. Read the current text before relying on it for a particular enforcement action."],
+["§307-22","Enforcement of parking violations","Article IV addresses enforcement of parking violations. Confirm the complete current section, authorized process, and any related Town policy before issuing a citation or arranging a tow."]
+];
+man.forEach(([r,title,desc])=>add("Manchester Ordinances","Manchester Code "+r,`What does Manchester Code ${r} cover?`,`${title}.\n\n${desc}\n\nLocal ordinance summary. Confirm current codification, maps/signage, amendments, and enforcement procedure before taking action.`,"Manchester Code Chapter 307"));
+add("Manchester Ordinances","Manchester Code Ch. 209 §209-6","What is Manchester's vehicle-litter ordinance?","No person, whether driver or passenger in a vehicle, may throw or deposit litter on a street or other public place in Manchester or on private property. This is the specific vehicle-related litter section.","Manchester Code Chapter 209");
+add("Manchester Ordinances","Manchester Code Ch. 209 §209-7","What does Manchester §209-7 address?","A truck or other vehicle must be constructed/loaded to prevent its load or contents from being blown or deposited onto public places. It also prohibits moving a vehicle whose wheels/tires deposit mud, dirt, sticky substances, litter, or foreign matter onto streets/alleys/public places.","Manchester Code Chapter 209");
+add("Manchester Ordinances","Manchester Code Ch. 209 §209-2","What does Manchester §209-2 prohibit?","Throwing or depositing litter on a street, sidewalk, or other public place, except in authorized receptacles or official disposal areas.","Manchester Code Chapter 209");
+add("Manchester Ordinances","Manchester Code Ch. 304 §304-1","What does Manchester §304-1 cover?","Driving on land not designed for traffic. Review the complete text for the covered Town property, definitions, exceptions, and penalty before enforcement.","Manchester Code Chapter 304");
+add("Manchester Ordinances","Manchester Code Ch. 304 §§304-3 to 304-5","What do Manchester's Union Pond motorboat provisions cover?","Article II of Chapter 304 addresses restricted motorboat operation on Union Pond, exceptions, and penalties. Read all three sections for current rules and exemptions.","Manchester Code Chapter 304");
+add("Manchester Ordinances","Manchester Code Ch. 304 §§304-6 to 304-8","What do Manchester's hiking-trail vehicle provisions cover?","Article III addresses operation of motorized vehicles on hiking trails, competitive racing events, and penalties. Verify the exact trail/property scope and exceptions.","Manchester Code Chapter 304");
+add("Manchester Ordinances","Manchester Code Ch. 304 §§304-9 to 304-11","What do Manchester's bikeway vehicle provisions cover?","Article IV addresses restrictions on motor vehicles on bikeways, exceptions, and penalties. Confirm the bikeway and current statutory/ordinance text.","Manchester Code Chapter 304");
+
+/* ADDITIONAL TITLE 14 REFERENCES EXPRESSLY LISTED IN CGS §51-164n(b) */
+const scheduleRefs = [
+["14-213b","Motor vehicle insurance/financial responsibility provision; verify the subsection and current requirements."],
+["14-223a(1)","Police signal / traffic-control-related provision listed in §51-164n(b); read the exact subsection."],
+["14-224(d)","A specified subsection of the evasion/racing statute included in the §51-164n(b) procedure list."],
+["14-240","Vehicle operation provision included in the §51-164n(b) list; read the current section for exact conduct."],
+["14-250","Vehicle operation provision included in the §51-164n(b) list; read the current section for exact conduct."],
+["14-251(e)(2)","Specified parking subsection included in the §51-164n(b) list."],
+["14-253a","Accessible parking / disability parking privileges; listed in §51-164n(b)."],
+["14-261a","Vehicle operation/equipment provision included in the §51-164n(b) list; verify exact text."],
+["14-262","Vehicle size/dimension provision included in the §51-164n(b) list; verify exact text and permits."],
+["14-264","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-266","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-267a","Vehicle weight/load provision included in the §51-164n(b) list; verify exact text and permits."],
+["14-269","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-270","Vehicle size/weight/permit provision included in the §51-164n(b) list; verify exact text."],
+["14-272b","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-274","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-275","School bus / student transportation provision included in the §51-164n(b) list; verify exact text."],
+["14-275a","School bus / student transportation provision included in the §51-164n(b) list; verify exact text."],
+["14-275c(c)","Specified subsection of a school-bus/student-transportation provision included in the §51-164n(b) list."],
+["14-276","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-277(a)-(b)","Specified subsections of a vehicle-operation provision included in the §51-164n(b) list."],
+["14-278","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-279","School bus / student transportation provision included in the §51-164n(b) list; verify exact text."],
+["14-280","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-283(b),(e),(h)","Specified emergency-vehicle subsections included in the §51-164n(b) list."],
+["14-283d","Emergency vehicle / highway safety provision included in the §51-164n(b) list; verify exact text."],
+["14-283e","Emergency vehicle / highway safety provision included in the §51-164n(b) list; verify exact text."],
+["14-283f","Emergency vehicle / highway safety provision included in the §51-164n(b) list; verify exact text."],
+["14-283g","Emergency vehicle / highway safety provision included in the §51-164n(b) list; verify exact text."],
+["14-289l","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-291","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-293b","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-296aa","Use of mobile electronic devices while driving; listed in §51-164n(b). Verify exceptions and exact conduct."],
+["14-298a","Operation of motor vehicle exceeding posted clearance, load, or weight limit; listed in §51-164n(b)."],
+["14-300","Crosswalks and pedestrian-control signals; listed in §51-164n(b)."],
+["14-300d","Pedestrian/traffic-control provision included in the §51-164n(b) list; verify exact text."],
+["14-300f","Pedestrian/traffic-control provision included in the §51-164n(b) list; verify exact text."],
+["14-319","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-320","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-321","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-325a","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-326","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-330","Vehicle operation provision included in the §51-164n(b) list; verify exact text."],
+["14-332a","Vehicle operation provision included in the §51-164n(b) list; verify exact text."]
+];
+scheduleRefs.forEach(([r,d])=>add("CT Infraction Schedule References","CGS §"+r,`Is CGS §${r} listed in the 2026 §51-164n(b) procedure provision?`,`${d}\n\nImportant: §51-164n(b) lists specified offenses eligible for the procedure described there; this is not a complete statement of the offense elements, fine, or classification. Check the exact subsection, current §51-164m schedule, and full statute before issuing process.`,"2026 Supplement Chapter 881b §51-164n(b)"));
+
+/* PENAL CODE — VERIFIED OFFENSES / ELEMENTS STUDY PROMPTS */
+add("Criminal Law Foundations","CGS §53a-3","Why is §53a-3 important?","It supplies definitions used throughout the Penal Code. Check statutory definitions such as physical injury, serious physical injury, deadly weapon, dangerous instrument, dwelling, building, and other terms relevant to the charge.");
+add("Criminal Law Foundations","CGS §53a-24 to §53a-27","How does Connecticut classify offenses?","The Penal Code defines offense, felony, misdemeanor, and violation. Check the current statutory definitions and the offense-specific classification rather than assuming a charge's class from its common name.");
+add("Criminal Law Foundations","CGS §53a-28 / §53a-36","Where do you verify authorized sentences and misdemeanor imprisonment limits?","Consult the sentencing provisions and current offense-specific penalty. The 2026 OLR Penal Code report summarizes the classifications but does not replace the statutes.");
+add("Larceny","CGS §53a-119","What is larceny?","Section 53a-119 defines larceny and its statutory forms. For a case, identify the property, owner, taking/obtaining/withholding theory, and required intent. Read the complete current definition and applicable degree statute.");
+add("Larceny","CGS §53a-122","What determines larceny in the first degree?","Use §53a-122's current statutory alternatives, including the applicable value or property/circumstance provisions. Do not rely on a remembered dollar threshold; check the current statute and any aggregation rules.");
+add("Larceny","CGS §53a-123","What determines larceny in the second degree?","Use §53a-123's current alternatives and value/property criteria. Confirm the exact subsection and evidence supporting each element.");
+add("Larceny","CGS §53a-124","What determines larceny in the third degree?","Use §53a-124's current alternatives and threshold/circumstance. Verify current statutory language rather than carrying forward an old value threshold.");
+add("Larceny","CGS §53a-125","What does §53a-125 cover?","Larceny in the fourth degree. Confirm the current subsection, value threshold, and offense classification in the current Penal Code.");
+add("Larceny","CGS §53a-125a","What does §53a-125a cover?","Larceny in the fifth degree. Confirm the current subsection, value threshold, and offense classification in the current Penal Code.");
+add("Larceny","CGS §53a-125b","What does §53a-125b cover?","Larceny in the sixth degree. Confirm the current subsection, value threshold, and offense classification in the current Penal Code.");
+add("Larceny","CGS §53a-119","Does unpaid merchandise automatically establish larceny?","No. The state must prove the statutory elements and required intent. Record observations such as selection, concealment, passing points of sale, recovery, statements, video, and value; do not treat any one fact as conclusive.");
+add("Burglary","CGS §53a-100","Why is §53a-100 important in burglary cases?","It supplies statutory definitions, including building/dwelling concepts. Whether a location qualifies depends on statutory definitions and facts about the structure/use, not just the everyday label.");
+add("Burglary","CGS §53a-100aa","What offense is defined by §53a-100aa?","Home invasion, classified as a class A felony in the current Penal Code index. Read the complete current statute for every element and aggravating circumstance; do not infer the elements from the title.");
+add("Burglary","CGS §53a-101","What is burglary in the first degree?","A class B felony under the current Penal Code index. It requires the elements and aggravating circumstances stated in §53a-101. Read the complete statute and document each element; do not assume a completed theft is necessary.");
+add("Burglary","CGS §53a-102","What is burglary in the second degree?","A class C felony under the current Penal Code index. Apply the precise unlawful-entry/remain and intent elements and the statutory aggravating circumstance(s) in §53a-102.");
+add("Burglary","CGS §53a-102a","What is burglary in the second degree with a firearm?","A separate class C felony provision; the current code states one year of the sentence is not suspendable/reducible. Read the full definition of firearm and the statutory conduct elements.");
+add("Burglary","CGS §53a-103","What is burglary in the third degree?","A class D felony under the current Penal Code index. Read the complete current section for unlawful entry/remain and intent elements.");
+add("Burglary","CGS §53a-103a","What is burglary in the third degree with a firearm?","A separate class D felony provision; the current code states one year of the sentence is not suspendable/reducible. Read the current statute for the exact firearm and conduct elements.");
+add("Burglary","CGS §53a-106","What does §53a-106 cover?","Manufacturing or possession of burglar's tools; the current Penal Code index classifies it as a class A misdemeanor. Review the complete statute for elements and defenses.");
+add("Burglary","CGS §53a-103","Does burglary require property to be stolen?","Do not assume a completed theft is required. Analyze the specific unlawful-entry/remain and intent elements in the degree statute and the evidence of intent.");
+add("Robbery","CGS §53a-133","What is robbery?","Section 53a-133 defines robbery. Analyze the underlying larceny and the statutory use/threat of immediate physical force and purpose. Use exact text and facts.");
+add("Robbery","CGS §53a-134","What is robbery in the first degree?","A class B felony under the current Penal Code index. Apply the exact aggravating alternatives in §53a-134; do not assume a weapon alone establishes every element.");
+add("Robbery","CGS §53a-135","What is robbery in the second degree?","A class C felony under the current Penal Code index. Read the current statutory alternatives and prove the relevant facts.");
+add("Robbery","CGS §53a-136","What is robbery in the third degree?","A class D felony under the current Penal Code index. Apply the statutory definition and elements.");
+add("Robbery","CGS §53a-136a","What does §53a-136a cover?","Robbery involving an occupied motor vehicle. Read the complete current section for the precise conduct and penalty.");
+add("Trespass","CGS §53a-107","What is criminal trespass in the first degree?","A class A misdemeanor. Current §53a-107 includes knowing entry/remain without license or privilege after a personally communicated order to leave/not enter; violation of certain protective/restraining orders; and specified public-land orders. Match facts to the correct subsection.");
+add("Trespass","CGS §53a-108","What is criminal trespass in the second degree?","A class B misdemeanor under the current Penal Code index. Read the complete section for its notice/entry/remain elements.");
+add("Trespass","CGS §53a-109","What is criminal trespass in the third degree?","A class C or class B misdemeanor under the current Penal Code index. Read the full statute and verify which classification applies to the facts.");
+add("Property Crimes","CGS §53a-115","What does §53a-115 cover?","Criminal mischief in the first degree. Confirm the current statutory property-damage/intent alternatives and classification; document ownership, damage, valuation, and evidence of intent.");
+add("Property Crimes","CGS §53a-116","What does §53a-116 cover?","Criminal mischief in the second degree. Use the current statutory elements and threshold; do not rely on an old dollar amount.");
+add("Property Crimes","CGS §53a-117","What does §53a-117 cover?","Criminal mischief in the third degree. Establish the required property, damage, and mental state under the actual section.");
+add("Assault","CGS §53a-59","What does §53a-59 cover?","Assault in the first degree. Read the precise intent, injury, weapon, and aggravating alternatives in the current section; document medical evidence and facts supporting the chosen subsection.");
+add("Assault","CGS §53a-60","What does §53a-60 cover?","Assault in the second degree. The statute contains multiple alternatives; identify the exact subsection and required mental state/injury/weapon facts.");
+add("Assault","CGS §53a-61","What does §53a-61 cover?","Assault in the third degree. Apply the exact current intent/physical-injury alternatives and document the facts establishing them.");
+add("Assault","CGS §53a-3","What does physical injury mean?","Use the statutory definition in §53a-3, not a colloquial assumption. Record the complainant's account, visible injury, pain, functional impact, medical treatment, photographs, and corroboration.");
+add("Public Order","CGS §53a-182","What does disorderly conduct require?","Apply the current statute's mental-state language and one of its specified acts. Document the particular act, context, intent/recklessness, and effect; mere disagreement or unpleasant speech is not automatically disorderly conduct.");
+add("Public Order","CGS §53a-181","What does breach of the peace in the second degree cover?","Read the exact alternatives in §53a-181. Identify the specific conduct and required mental state; do not treat mere argument or criticism as an offense.");
+add("Public Order","CGS §53a-183","What does harassment in the second degree cover?","The statute defines specific communications/conduct and mental-state requirements. Preserve exact words, dates, call/message records, context, and evidence of intent; verify the precise subsection.");
+add("Public Order","CGS §53a-181d","What does stalking in the second degree cover?","Apply the current course-of-conduct, intent, and impact requirements in the statute. Build a chronological pattern with dates, communications, unwanted contacts, witnesses, and corroboration.");
+add("Public Order","CGS §53a-167a","What does interfering with an officer require?","Read the exact statutory elements, including the officer's covered status/duty and the defendant's intentional conduct. Verbal disagreement alone should not be equated with physical obstruction or interference.");
+add("Protective Orders","CGS §53a-223","What should be verified in a protective-order violation?","Identify the exact order and issuing court, effective dates, service/notice as applicable, protected parties, prohibited conduct, and evidence of the alleged violation. Read the offense statute and order together.");
+add("Weapons","CGS §29-35","What should you verify in a pistol/revolver carry investigation?","Check the current carry statute, permit status and restrictions, location, firearm type, statutory exceptions, and any other applicable prohibition. Do not infer unlawfulness from possession alone.");
+add("Controlled Substances","CGS §21a-279","What should you verify in a possession case?","Identify the substance, reliable basis for identification, schedule, quantity, location, possession/control, knowledge, and applicable statutory subsection. Consult current Title 21a and case law.");
+add("Controlled Substances","CGS §21a-277 / §21a-278","What should you verify in a sale/distribution investigation?","Identify the exact conduct (sale, manufacture, distribution, possession with intent), substance/schedule, intent, and subsection. Verify current statutory text and evidence; do not infer intent from quantity alone.");
+
+/* CONSTITUTIONAL POLICING — doctrine cards, not a substitute for case law */
+add("Stops & Searches","Fourth Amendment","What supports a Terry investigative stop?","Specific, articulable facts and rational inferences creating reasonable suspicion that criminal activity is afoot. It is more than a hunch; assess the totality of circumstances and document the facts.");
+add("Stops & Searches","Terry v. Ohio","When may an officer conduct a protective frisk?","When there is reasonable suspicion the person is armed and dangerous. The frisk is a limited weapons pat-down; it is not a general evidence search.");
+add("Stops & Searches","Fourth Amendment","What is probable cause?","A practical, common-sense assessment of facts and circumstances that would lead a reasonable person to believe an offense occurred and the person to be arrested committed it. Apply controlling law to the totality of circumstances.");
+add("Stops & Searches","Rodriguez v. United States","May a traffic stop be prolonged to investigate unrelated matters?","Not without independent reasonable suspicion or another lawful basis. A traffic stop may last only as long as reasonably necessary to handle its traffic mission, including ordinary safety-related inquiries.");
+add("Stops & Searches","Fourth Amendment","What is the automobile exception?","With probable cause to believe a vehicle contains evidence/contraband, officers may search areas and containers where the object could reasonably be found, within the doctrine's scope. Check current state/federal law and facts.");
+add("Stops & Searches","Fourth Amendment","What is plain view?","Seizure may be lawful when the officer is lawfully present, has lawful access, and the item's incriminating character is immediately apparent under the doctrine. Plain view is not a free-standing right to enter.");
+add("Stops & Searches","Fourth Amendment","What makes consent to search valid?","Consent must be voluntary under the totality of circumstances and given by someone with actual or apparent authority. Document who consented, scope, limits, withdrawal, and circumstances.");
+add("Stops & Searches","Fourth Amendment","What is an inventory search?","A standardized administrative inventory of a lawfully impounded vehicle conducted under established policy, not an investigative rummage. Follow written department procedures and document property.");
+add("Stops & Searches","Miranda v. Arizona","When are Miranda warnings required?","Before custodial interrogation. Custody and interrogation are separate requirements; volunteered statements and noncustodial questioning are analyzed differently.");
+add("Stops & Searches","Fourth Amendment","What is the difference between a consensual encounter and a seizure?","A consensual encounter generally permits a person to decline or leave; a seizure occurs when force or a show of authority restrains freedom of movement under the applicable test. Identify the precise point the encounter became a detention.");
+add("Stops & Searches","Traffic stop","Does a traffic stop generally seize passengers too?","A traffic stop generally seizes the vehicle's occupants for its duration. The stop must be lawful and may not be extended without lawful justification.");
+add("Stops & Searches","Traffic stop","Can an officer order occupants out of a lawfully stopped vehicle?","Supreme Court doctrine generally permits ordering the driver and passengers out during a lawful traffic stop, subject to controlling law and the circumstances. Follow agency tactics/policy.");
+add("Stops & Searches","Report writing","What should a traffic-stop report explain?","The observed violation and stop basis; time/location/direction; road, weather, traffic and device conditions; operator/vehicle identity; checks; statements; actions; evidence; and disposition. Separate observations from conclusions.");
+
+/* QUIZ OPTIONS */
+const quizItems=[
+["Manchester Code §307-8 lists a hydrant distance of:","10 feet",["5 feet","10 feet","15 feet","25 feet"]],
+["Manchester winter overnight parking restriction runs:","2 a.m.–6 a.m., Dec. 1 through Apr. 1",["Midnight–5 a.m., Nov. 1–Mar. 1","2 a.m.–6 a.m., Dec. 1 through Apr. 1","1 a.m.–7 a.m., Dec. 15–Mar. 15","No overnight restriction"]],
+["Manchester §307-14 restricts trucks on which segment?","North School Street between Oakland Street and North Main Street",["Main Street from Center Street to Charter Oak","North School Street between Oakland Street and North Main Street","Union Street between Main and Broad","Buckland Street from Tolland Turnpike to Adams"]],
+["Manchester §307-12 vehicle GVWR threshold is:","16,001 pounds or more",["10,000 pounds or more","12,000 pounds or more","16,001 pounds or more","26,001 pounds or more"]],
+["Manchester §307-10 fire-lane parking penalty listed in code:","$25",["$15","$25","$30","$90"]],
+["Manchester §307-7 same-zone violation applies during:","6 a.m. to 5 p.m. in Downtown Special Services District",["24 hours townwide","6 a.m. to 5 p.m. in Downtown Special Services District","8 a.m. to 6 p.m. townwide","2 a.m. to 6 a.m. in winter"]],
+["Which official source lists Connecticut's current infraction procedure and schedule?","Chapter 881b and current infraction schedule",["Chapter 950 only","Manchester Chapter 307","Chapter 881b and current infraction schedule","Federal Rules of Criminal Procedure"]],
+["CGS §14-300j addresses:","Opening/leaving open a vehicle door causing contact with moving traffic",["Tinted windows","Vehicle door contact with moving traffic","Passing on the right","Speeding"]],
+["CGS §14-224 includes provisions concerning:","Evasion of responsibility and racing/street takeovers",["Only speeding","Only registration","Evasion of responsibility and racing/street takeovers","Only seat belts"]],
+["Burglary in the first degree is listed in the current Penal Code as:","Class B felony",["Class A misdemeanor","Class B felony","Class C misdemeanor","Infraction"]],
+["Manchester §307-19 listed accessible-parking fine:","$90",["$15","$25","$30","$90"]],
+["Which doctrine permits a limited weapons pat-down based on reasonable suspicion a person is armed and dangerous?","Terry frisk",["Inventory search","Terry frisk","Plain view","Consent search"]]
+];
+
+let custom=[];try{custom=JSON.parse(localStorage.getItem("ftoCustom")||"[]")}catch(e){}
+let mastered=new Set(JSON.parse(localStorage.getItem("ftoMastered")||"[]"));
+let all=[...C,...custom],view=[...all],idx=0,flipped=false,qi=0,points=0,answered=false,quizDeck=[];
+const $=id=>document.getElementById(id);
+const cats=()=>["All categories",...new Set(all.map(x=>x.cat))];
+function persist(){localStorage.setItem("ftoCustom",JSON.stringify(custom));localStorage.setItem("ftoMastered",JSON.stringify([...mastered]))}
+function stats(){$("total").textContent=all.length;$("mastered").textContent=mastered.size;$("shown").textContent=view.length;$("count").textContent=cats().length-1}
+function selects(){let h=cats().map(x=>`<option>${x}</option>`).join("");$("cat").innerHTML=h;$("quizcat").innerHTML=h}
+function filter(){let t=$("search").value.toLowerCase(),c=$("cat").value;view=all.filter(x=>(c==="All categories"||x.cat===c)&&(x.cat+" "+x.ref+" "+x.q+" "+x.a).toLowerCase().includes(t));idx=0;render()}
+function render(){flipped=false;let x=view[idx];if(!x){$("q").textContent="No matching cards."; $("a").classList.add("hidden");$("pos").textContent="0 cards";$("scope").textContent="";$("tag").textContent="";$("ref").textContent="";$("bar").style.width="0";return}
+$("tag").textContent=x.cat;$("ref").textContent=x.ref;$("q").textContent=x.q;$("a").textContent=x.a;$("a").classList.add("hidden");$("flip").textContent="Show answer";$("know").textContent=mastered.has(all.indexOf(x))?"Mastered ✓":"Mark mastered";$("pos").textContent=`Card ${idx+1} / ${view.length}`;$("scope").textContent=x.source;$("bar").style.width=`${100*(idx+1)/view.length}%`}
+$("flip").onclick=()=>{flipped=!flipped;$("a").classList.toggle("hidden",!flipped);$("flip").textContent=flipped?"Hide answer":"Show answer"};
+$("next").onclick=()=>{if(view.length){idx=(idx+1)%view.length;render()}};$("prev").onclick=()=>{if(view.length){idx=(idx-1+view.length)%view.length;render()}};
+$("mix").onclick=()=>{view.sort(()=>Math.random()-.5);idx=0;render()};
+$("know").onclick=()=>{let x=view[idx];if(!x)return;let n=all.indexOf(x);mastered.has(n)?mastered.delete(n):mastered.add(n);persist();stats();render()};
+$("search").oninput=filter;$("cat").onchange=filter;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(z=>z.classList.remove("active"));b.classList.add("active");["study","quiz","browse","sources","custom"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="browse")browse();if(b.dataset.tab==="quiz")startQuiz()});
+function browse(){$("groups").innerHTML=cats().slice(1).map(c=>`<button class="tile" data-c="${c.replace(/"/g,"&quot;")}"><b>${c}</b><small>${all.filter(x=>x.cat===c).length} cards · open subject</small></button>`).join("");$("groups").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("cat").value=b.dataset.c;document.querySelector('[data-tab="study"]').click();filter()})}
+function startQuiz(){let c=$("quizcat").value;quizDeck=all.filter(x=>c==="All categories"||x.cat===c).sort(()=>Math.random()-.5);qi=0;points=0;renderQuiz()}
+function renderQuiz(){let x=quizDeck[qi];if(!x){$("qq").textContent="No cards in this category.";return}answered=false;$("qn").textContent=`Question ${qi+1} / ${quizDeck.length}`;$("score").textContent=`Score: ${points}`;$("qq").textContent=x.q;$("feedback").classList.add("hidden");
+let same=all.filter(z=>z!==x&&z.cat===x.cat).sort(()=>Math.random()-.5).slice(0,3);let pool=[x,...same];if(pool.length<4)pool=[x,...all.filter(z=>z!==x).sort(()=>Math.random()-.5).slice(0,3)];pool=pool.sort(()=>Math.random()-.5);
+$("opts").innerHTML=pool.map(z=>`<button class="choice" data-good="${z===x}">${z.a.slice(0,220)}${z.a.length>220?"…":""}</button>`).join("");$("opts").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let ok=b.dataset.good==="true";if(ok)points++;b.classList.add(ok?"correct":"wrong");$("opts").querySelectorAll("button").forEach(z=>{if(z.dataset.good==="true")z.classList.add("correct")});$("feedback").textContent=(ok?"Correct. ":"Review this one. ")+x.a;$("feedback").classList.remove("hidden");$("score").textContent=`Score: ${points}`})}
+$("nextq").onclick=()=>{if(answered){qi=(qi+1)%quizDeck.length;renderQuiz()}};$("restart").onclick=startQuiz;$("quizcat").onchange=startQuiz;
+$("add").onclick=()=>{let cat=$("ccat").value.trim(),ref=$("cref").value.trim(),q=$("cq").value.trim(),a=$("ca").value.trim();if(!cat||!q||!a){alert("Category, question and answer are required.");return}custom.push({cat,ref:ref||"Personal note",q,a,source:"User-created card"});all=[...C,...custom];persist();selects();stats();["ccat","cref","cq","ca"].forEach(k=>$(k).value="");alert("Card added.")};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(custom,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="ct-fto-custom-cards.json";a.click();URL.revokeObjectURL(u)};
+$("importbtn").onclick=()=>$("file").click();$("file").onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw Error();custom.push(...data);all=[...C,...custom];persist();selects();stats();alert("Imported custom cards.")}catch(err){alert("Could not import that JSON file.")}};
+selects();stats();render();
+</script>
+</body></html>
